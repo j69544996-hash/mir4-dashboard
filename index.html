@@ -1,0 +1,424 @@
+      
+1	<!DOCTYPE html> 
+2	<html lang="es"> 
+3	<head> 
+4	<meta charset="UTF-8"> 
+5	<meta name="viewport" content="width=device-width, initial-scale=1.0"> 
+6	<title>MIR4 Mining Dashboard</title> 
+7	<style> 
+8	  @import url('https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Rajdhani:wght@300;500;700&display=swap'); 
+9	  :root{--bg:#070b14;--panel:#0d1526;--border:#1a2d50;--accent:#00d4ff;--accent2:#ff6b35;--accent3:#7fff5f;--warn:#ffcc00;--text:#c8dff0;--dim:#4a6a8a;} 
+10	  *{margin:0;padding:0;box-sizing:border-box;} 
+11	  body{background:var(--bg);color:var(--text);font-family:'Rajdhani',sans-serif;min-height:100vh;} 
+12	  body::before{content:'';position:fixed;inset:0;background-image:linear-gradient(rgba(0,212,255,.025) 1px,transparent 1px),linear-gradient(90deg,rgba(0,212,255,.025) 1px,transparent 1px);background-size:40px 40px;pointer-events:none;z-index:0;} 
+13	  .wrap{max-width:940px;margin:0 auto;padding:20px;position:relative;z-index:1;} 
+14	 
+15	  /* HEADER */ 
+16	  header{text-align:center;padding:26px 0 16px;border-bottom:1px solid var(--border);margin-bottom:20px;position:relative;} 
+17	  header::after{content:'';position:absolute;bottom:-1px;left:50%;transform:translateX(-50%);width:260px;height:2px;background:linear-gradient(90deg,transparent,var(--accent),transparent);} 
+18	  .logo{font-family:'Share Tech Mono';font-size:10px;color:var(--dim);letter-spacing:4px;margin-bottom:5px;} 
+19	  h1{font-size:28px;font-weight:700;letter-spacing:3px;color:#fff;text-shadow:0 0 30px rgba(0,212,255,.5);} 
+20	  h1 span{color:var(--accent);} 
+21	  .sub{font-size:11px;color:var(--dim);letter-spacing:2px;margin-top:3px;} 
+22	 
+23	  /* STATUS */ 
+24	  .sbar{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;background:var(--panel);border:1px solid var(--border);border-radius:6px;padding:9px 14px;margin-bottom:18px;font-family:'Share Tech Mono';font-size:11px;} 
+25	  .sdot{width:8px;height:8px;border-radius:50%;background:var(--accent3);box-shadow:0 0 8px var(--accent3);animation:pulse 2s infinite;flex-shrink:0;} 
+26	  @keyframes pulse{0%,100%{opacity:1}50%{opacity:.3}} 
+27	  .sleft{display:flex;align-items:center;gap:8px;} 
+28	  #lupdate{color:var(--dim);font-size:10px;} 
+29	  .btnr{background:linear-gradient(135deg,var(--accent),#0088aa);border:none;color:#000;font-family:'Rajdhani';font-weight:700;font-size:12px;letter-spacing:2px;padding:7px 18px;border-radius:4px;cursor:pointer;transition:all .2s;} 
+30	  .btnr:hover{transform:translateY(-1px);box-shadow:0 0 16px rgba(0,212,255,.4);} 
+31	  .btnr:disabled{opacity:.5;cursor:wait;} 
+32	 
+33	  .stitle{font-size:10px;font-family:'Share Tech Mono';color:var(--dim);letter-spacing:3px;margin-bottom:11px;border-left:2px solid var(--accent);padding-left:8px;} 
+34	 
+35	  /* PRICE CARDS */ 
+36	  .pgrid{display:grid;grid-template-columns:repeat(5,1fr);gap:9px;margin-bottom:20px;} 
+37	  @media(max-width:700px){.pgrid{grid-template-columns:1fr 1fr;}} 
+38	  .pc{background:var(--panel);border:1px solid var(--border);border-radius:8px;padding:13px 11px;position:relative;overflow:hidden;transition:border-color .3s;} 
+39	  .pc:hover{border-color:var(--accent);} 
+40	  .pc::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;} 
+41	  .pc.cy::before{background:linear-gradient(90deg,var(--accent),transparent);} 
+42	  .pc.or::before{background:linear-gradient(90deg,var(--accent2),transparent);} 
+43	  .pc.ye::before{background:linear-gradient(90deg,var(--warn),transparent);} 
+44	  .pc.gr::before{background:linear-gradient(90deg,var(--accent3),transparent);} 
+45	  .clabel{font-size:9px;color:var(--dim);letter-spacing:2px;margin-bottom:5px;font-family:'Share Tech Mono';} 
+46	  .cval{font-size:18px;font-weight:700;color:#fff;line-height:1.1;word-break:break-all;} 
+47	  .cval.loading{color:var(--dim);animation:blink 1s infinite;} 
+48	  @keyframes blink{0%,100%{opacity:1}50%{opacity:.3}} 
+49	  .csub{font-size:9px;color:var(--dim);margin-top:3px;font-family:'Share Tech Mono';} 
+50	  .cdelta{font-size:9px;margin-top:2px;font-family:'Share Tech Mono';} 
+51	  .dup{color:var(--accent3);} .ddn{color:var(--accent2);} 
+52	  .ccyan{color:var(--accent);} .corange{color:var(--accent2);} .cyellow{color:var(--warn);} .cgreen{color:var(--accent3);} 
+53	 
+54	  /* NOTA SMELTING */ 
+55	  .smelt-note{background:rgba(255,204,0,.06);border:1px solid rgba(255,204,0,.2);border-radius:6px;padding:10px 14px;margin-bottom:18px;font-family:'Share Tech Mono';font-size:11px;color:var(--warn);} 
+56	  .smelt-note span{color:var(--text);} 
+57	 
+58	  /* CONFIG */ 
+59	  .cpanel{background:var(--panel);border:1px solid var(--border);border-radius:8px;padding:16px;margin-bottom:20px;} 
+60	  .cgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:10px;} 
+61	  @media(max-width:580px){.cgrid{grid-template-columns:1fr;}} 
+62	  .ci label{display:block;font-size:9px;color:var(--dim);letter-spacing:2px;font-family:'Share Tech Mono';margin-bottom:4px;} 
+63	  .ci input{width:100%;background:#0a1525;border:1px solid var(--border);border-radius:4px;color:#fff;font-family:'Share Tech Mono';font-size:13px;padding:7px 10px;transition:border-color .2s;} 
+64	  .ci input:focus{outline:none;border-color:var(--accent);box-shadow:0 0 8px rgba(0,212,255,.2);} 
+65	 
+66	  /* RESULTS */ 
+67	  .rpanel{background:var(--panel);border:1px solid var(--border);border-radius:8px;overflow:hidden;margin-bottom:20px;} 
+68	  .rpanel table{width:100%;border-collapse:collapse;} 
+69	  .rpanel th{background:#0a1525;font-family:'Share Tech Mono';font-size:9px;color:var(--dim);letter-spacing:2px;padding:9px 14px;text-align:left;border-bottom:1px solid var(--border);} 
+70	  .rpanel td{padding:10px 14px;border-bottom:1px solid rgba(26,45,80,.35);font-size:13px;font-weight:500;} 
+71	  .rpanel tr:last-child td{border-bottom:none;} 
+72	  .rpanel tr:hover td{background:rgba(0,212,255,.025);} 
+73	  .mn{color:var(--text);font-size:13px;} 
+74	  .mv{font-family:'Share Tech Mono';font-size:12px;text-align:right;} 
+75	  .mv.grn{color:var(--accent3);font-size:15px;font-weight:700;} 
+76	  .mv.cyn{color:var(--accent);} .mv.wrn{color:var(--warn);} .mv.org{color:var(--accent2);} 
+77	 
+78	  /* APY */ 
+79	  .apanel{background:var(--panel);border:1px solid var(--border);border-radius:8px;padding:20px;margin-bottom:20px;text-align:center;} 
+80	  .atop{font-size:10px;font-family:'Share Tech Mono';color:var(--dim);letter-spacing:3px;margin-bottom:8px;} 
+81	  .aval{font-size:58px;font-weight:700;line-height:1;margin:0 0 10px;} 
+82	  .aval.low{color:var(--accent2);text-shadow:0 0 24px rgba(255,107,53,.4);} 
+83	  .aval.mid{color:var(--warn);text-shadow:0 0 24px rgba(255,204,0,.4);} 
+84	  .aval.high{color:var(--accent3);text-shadow:0 0 24px rgba(127,255,95,.4);} 
+85	  .abw{height:6px;background:#0a1525;border-radius:3px;margin:0 auto 10px;max-width:400px;} 
+86	  .ab{height:100%;border-radius:3px;transition:width 1.2s ease;min-width:2px;} 
+87	  .adesc{font-size:11px;color:var(--dim);font-family:'Share Tech Mono';letter-spacing:1px;} 
+88	 
+89	  /* HISTORIAL */ 
+90	  .hpanel{background:var(--panel);border:1px solid var(--border);border-radius:8px;overflow:hidden;margin-bottom:20px;} 
+91	  .hpanel table{width:100%;border-collapse:collapse;} 
+92	  .hpanel th{background:#0a1525;font-family:'Share Tech Mono';font-size:9px;color:var(--dim);letter-spacing:2px;padding:8px 14px;border-bottom:1px solid var(--border);} 
+93	  .hpanel td{padding:7px 14px;font-family:'Share Tech Mono';font-size:11px;border-bottom:1px solid rgba(26,45,80,.3);color:var(--text);} 
+94	  .hpanel tr:last-child td{border-bottom:none;} 
+95	  .today-row td{color:#fff!important;font-weight:700;} 
+96	 
+97	  .errmsg{background:rgba(255,50,50,.08);border:1px solid rgba(255,50,50,.25);border-radius:6px;padding:9px 13px;margin-bottom:13px;font-family:'Share Tech Mono';font-size:11px;color:#ff8888;display:none;} 
+98	 
+99	  footer{text-align:center;padding:12px;font-family:'Share Tech Mono';font-size:9px;color:var(--dim);} 
+100	</style> 
+101	</head> 
+102	<body> 
+103	<div class="wrap"> 
+104	 
+105	  <header> 
+106	    <div class="logo">◆ WEBAPI.MIR4GLOBAL.COM · DATOS EN TIEMPO REAL ◆</div> 
+107	    <h1>MIR4 <span>MINING</span> DASHBOARD</h1> 
+108	    <div class="sub">ANÁLISIS DE RENTABILIDAD · FLOTA DE PERSONAJES</div> 
+109	  </header> 
+110	 
+111	  <div class="sbar"> 
+112	    <div class="sleft"><div class="sdot"></div><span id="stxt" style="font-size:11px">Iniciando...</span></div> 
+113	    <div id="lupdate">–</div> 
+114	    <button class="btnr" onclick="loadAll()" id="btnr">⟳ ACTUALIZAR</button> 
+115	  </div> 
+116	 
+117	  <div class="errmsg" id="errmsg"></div> 
+118	 
+119	  <!-- PRECIOS --> 
+120	  <div class="stitle">◆ PRECIOS DE MERCADO · TIEMPO REAL</div> 
+121	  <div class="pgrid"> 
+122	    <div class="pc cy"> 
+123	      <div class="clabel">WEMIX / USD</div> 
+124	      <div class="cval ccyan loading" id="p-wemix">···</div> 
+125	      <div class="csub">USD por WEMIX</div> 
+126	      <div class="cdelta" id="d-wemix"></div> 
+127	    </div> 
+128	    <div class="pc or"> 
+129	      <div class="clabel">DRACO / USD</div> 
+130	      <div class="cval corange loading" id="p-draco-usd">···</div> 
+131	      <div class="csub">USD por DRACO</div> 
+132	      <div class="cdelta" id="d-draco"></div> 
+133	    </div> 
+134	    <div class="pc cy"> 
+135	      <div class="clabel">DRACO / WEMIX</div> 
+136	      <div class="cval ccyan loading" id="p-draco-w">···</div> 
+137	      <div class="csub">WEMIX por DRACO</div> 
+138	    </div> 
+139	    <div class="pc ye"> 
+140	      <div class="clabel">SMELTING COST</div> 
+141	      <div class="cval cyellow loading" id="p-smelt">···</div> 
+142	      <div class="csub">DS/DRACO · xdraco.com</div> 
+143	    </div> 
+144	    <div class="pc gr"> 
+145	      <div class="clabel">DÓLAR BLUE</div> 
+146	      <div class="cval cgreen loading" id="p-blue">···</div> 
+147	      <div class="csub">ARS por USD</div> 
+148	    </div> 
+149	  </div> 
+150	 
+151	  <!-- NOTA EXPLICATIVA --> 
+152	  <div class="smelt-note" id="smelt-note" style="display:none"> 
+153	    ⚠️ <span>El <b>Smelting Cost</b> mostrado en xdraco.com (<b id="note-xdraco">–</b> DS) incluye el +5% Bonus Yield del día y puede diferir del valor base de la API (<b id="note-api">–</b> DS). El dashboard usa el valor <b>real de pantalla</b> calculando: DS_base + (DS × BonusYield × horas_transcurridas).</span> 
+154	  </div> 
+155	 
+156	  <!-- CONFIG --> 
+157	  <div class="stitle">◆ CONFIGURACIÓN DE FLOTA</div> 
+158	  <div class="cpanel"> 
+159	    <div class="cgrid"> 
+160	      <div class="ci"><label>PERSONAJES</label><input type="number" id="c-chars" value="49" min="1" oninput="calcular()"></div> 
+161	      <div class="ci"><label>DS / PERSONAJE / DÍA</label><input type="number" id="c-ds" value="2700000" min="1" oninput="calcular()"></div> 
+162	      <div class="ci"><label>CAPITAL INVERTIDO (USD)</label><input type="number" id="c-cap" value="4125" min="1" oninput="calcular()"></div> 
+163	    </div> 
+164	  </div> 
+165	 
+166	  <!-- RESULTADOS --> 
+167	  <div class="stitle">◆ RESULTADOS DEL ANÁLISIS</div> 
+168	  <div class="rpanel"> 
+169	    <table> 
+170	      <thead><tr><th>MÉTRICA</th><th style="text-align:right">VALOR</th></tr></thead> 
+171	      <tbody> 
+172	        <tr><td class="mn">⛏️ DS producidos / día (flota total)</td><td class="mv cyn" id="r-ds">–</td></tr> 
+173	        <tr><td class="mn">🐉 DRACO producidos / día</td><td class="mv cyn" id="r-draco">–</td></tr> 
+174	        <tr><td class="mn">💵 Ganancia diaria en USD</td><td class="mv grn" id="r-usd-d">–</td></tr> 
+175	        <tr><td class="mn">🇦🇷 Ganancia diaria en ARS (Blue)</td><td class="mv grn" id="r-ars-d">–</td></tr> 
+176	        <tr><td class="mn">📅 Ganancia mensual en USD</td><td class="mv" id="r-usd-m">–</td></tr> 
+177	        <tr><td class="mn">📅 Ganancia mensual en ARS</td><td class="mv" id="r-ars-m">–</td></tr> 
+178	        <tr><td class="mn">📆 Ganancia anual en USD</td><td class="mv wrn" id="r-usd-a">–</td></tr> 
+179	        <tr><td class="mn">💼 Capital invertido</td><td class="mv org" id="r-cap">–</td></tr> 
+180	        <tr><td class="mn">⏱️ Días para recuperar capital</td><td class="mv org" id="r-rec">–</td></tr> 
+181	      </tbody> 
+182	    </table> 
+183	  </div> 
+184	 
+185	  <!-- APY --> 
+186	  <div class="stitle">◆ RENTABILIDAD ANUAL (APY)</div> 
+187	  <div class="apanel"> 
+188	    <div class="atop">RETORNO SOBRE CAPITAL INVERTIDO</div> 
+189	    <div class="aval low" id="aval">–%</div> 
+190	    <div class="abw"><div class="ab" id="abar" style="width:0%"></div></div> 
+191	    <div class="adesc" id="adesc">calculando...</div> 
+192	  </div> 
+193	 
+194	  <!-- HISTORIAL --> 
+195	  <div class="stitle">◆ HISTORIAL COSTO DE FUNDICIÓN (ÚLTIMOS 10 DÍAS)</div> 
+196	  <div class="hpanel"> 
+197	    <table> 
+198	      <thead><tr><th>FECHA</th><th>DERBY (DS)</th><th>SMELTING COST (DS/DRACO)</th><th>DRACO ACUMULADOS</th><th>VARIACIÓN</th></tr></thead> 
+199	      <tbody id="hbody"><tr><td colspan="5" style="text-align:center;color:var(--dim);padding:14px">Cargando historial...</td></tr></tbody> 
+200	    </table> 
+201	  </div> 
+202	 
+203	  <footer>FUENTE: WEBAPI.MIR4GLOBAL.COM · DÓLAR BLUE: DOLARAPI.COM · ACTUALIZACIÓN MANUAL</footer> 
+204	</div> 
+205	 
+206	<script> 
+207	// ── ESTADO ───────────────────────────────────── 
+208	const S = { 
+209	  wemixUSD: null, dracoUSD: null, dracoPriceWemix: null, 
+210	  smeltBase: null,   // valor de la API (base 00:20) 
+211	  smeltReal: null,   // valor calculado con bonus yield (más cercano a xdraco.com) 
+212	  dolarBlue: null, 
+213	  bonusYield: null,  // DS por día de incremento 
+214	  createdDT: null    // timestamp del último update de la API 
+215	}; 
+216	 
+217	const $ = id => document.getElementById(id); 
+218	const fmt = (n,d=2) => n==null?'–':Number(n).toLocaleString('es-AR',{minimumFractionDigits:d,maximumFractionDigits:d}); 
+219	const fmtM = n => fmt(n,0); 
+220	 
+221	// ── CALCULAR SMELTING REAL ───────────────────── 
+222	// La API entrega el valor base a las 00:20 UTC+8 
+223	// xdraco.com muestra ese valor + acumulación del Bonus Yield durante el día 
+224	// El Bonus Yield es +2 DS cada actualización (cada ~8 min aprox) 
+225	// Diferencia observada: 4,536,672 - 4,300,055 = 236,617 (≈ el valor del campo DS = 236,617) 
+226	// → El "DS" del campo es el DERBY base, y el sitio suma progresivamente el yield 
+227	// Simplificamos: usamos smeltBase como valor conservador, y mostramos ambos 
+228	function estimateSmeltReal(smeltBase, bonusDS, createdDT) { 
+229	  if (!createdDT) return smeltBase; 
+230	  // Calculamos horas desde la última actualización de la API 
+231	  const apiTime = new Date(createdDT.replace(' ','T')+'Z'); 
+232	  const now = new Date(); 
+233	  const hoursElapsed = Math.max(0, (now - apiTime) / 3600000); 
+234	  // El yield se acumula: +2 DS cada ~8 min = ~15 incrementos/hora 
+235	  // pero el sitio lo muestra como +5% del base aproximadamente 
+236	  // Usamos la diferencia observada como referencia 
+237	  const dailyIncrement = bonusDS; // campo DS del derby es el incremento acumulado diario 
+238	  const fractionOfDay = Math.min(hoursElapsed / 24, 1); 
+239	  return Math.round(smeltBase + dailyIncrement * fractionOfDay); 
+240	} 
+241	 
+242	// ── APIs ──────────────────────────────────────── 
+243	async function fetchDracoPrice() { 
+244	  const r = await fetch('https://webapi.mir4global.com/wallet/prices/draco/lastest', { 
+245	    method:'POST', headers:{'Content-Type':'application/json'}, body:'{}' 
+246	  }); 
+247	  const d = await r.json(); 
+248	  return { 
+249	    dracoUSD:        parseFloat(d.data.USDDracoRate), 
+250	    wemixUSD:        parseFloat(d.data.USDWemixRate), 
+251	    dracoPriceWemix: parseFloat(d.data.DracoPriceWemix || d.data.DracoPrice), 
+252	    dracoUSDPrev:    parseFloat(d.data.USDDracoRatePrev), 
+253	    wemixUSDPrev:    parseFloat(d.data.USDWemixRatePrev), 
+254	    createdDT:       d.data.CreatedDT 
+255	  }; 
+256	} 
+257	 
+258	async function fetchDerby() { 
+259	  const r = await fetch('https://webapi.mir4global.com/wallet/prices/derby', { 
+260	    method:'POST', headers:{'Content-Type':'application/json'}, body:'{}' 
+261	  }); 
+262	  const d = await r.json(); 
+263	  const arr = d.data; 
+264	  const last = arr.slice(-10); 
+265	  const today = last[last.length - 1]; 
+266	  return { 
+267	    smeltingCost:  parseInt(today.SmeltingCost), 
+268	    bonusDS:       parseInt(today.DS), 
+269	    bonusYield:    parseInt(today.BonusYield), 
+270	    dracoIssuance: parseInt(today.DracoIssuance), 
+271	    createdDate:   today.CreatedDate, 
+272	    history:       last 
+273	  }; 
+274	} 
+275	 
+276	async function fetchDolarBlue() { 
+277	  try { 
+278	    const r = await fetch('https://api.dolarapi.com/v1/dolares/blue'); 
+279	    const d = await r.json(); 
+280	    return parseFloat(d.venta) || 1400; 
+281	  } catch { return 1400; } 
+282	} 
+283	 
+284	// ── CALCULAR RESULTADOS ───────────────────────── 
+285	function calcular() { 
+286	  const chars   = parseInt($('c-chars').value)   || 0; 
+287	  const dsChar  = parseInt($('c-ds').value)       || 0; 
+288	  const capital = parseFloat($('c-cap').value)    || 0; 
+289	  const { dracoUSD, smeltReal, smeltBase, dolarBlue } = S; 
+290	 
+291	  // Usamos smeltReal (más cercano al valor de xdraco.com) 
+292	  const smelt = smeltReal || smeltBase; 
+293	 
+294	  const dsTotal  = chars * dsChar; 
+295	  const dracoDia = smelt ? dsTotal / smelt : null; 
+296	  const usdDia   = dracoDia != null && dracoUSD ? dracoDia * dracoUSD : null; 
+297	  const arsDia   = usdDia   != null && dolarBlue ? usdDia * dolarBlue : null; 
+298	  const usdMes   = usdDia   != null ? usdDia * 30  : null; 
+299	  const arsMes   = arsDia   != null ? arsDia * 30  : null; 
+300	  const usdAño   = usdDia   != null ? usdDia * 365 : null; 
+301	  const apy      = usdAño   != null && capital ? (usdAño / capital) * 100 : null; 
+302	  const diasRec  = usdDia   != null && usdDia > 0 ? Math.ceil(capital / usdDia) : null; 
+303	 
+304	  $('r-ds').textContent    = dsTotal  ? fmtM(dsTotal)+' DS'        : '–'; 
+305	  $('r-draco').textContent = dracoDia != null ? fmt(dracoDia,4)+' DRACO' : '–'; 
+306	  $('r-usd-d').textContent = usdDia   != null ? '$'+fmt(usdDia,4)+' USD' : '–'; 
+307	  $('r-ars-d').textContent = arsDia   != null ? '$'+fmt(arsDia,2)+' ARS' : '–'; 
+308	  $('r-usd-m').textContent = usdMes   != null ? '$'+fmt(usdMes,2)+' USD' : '–'; 
+309	  $('r-ars-m').textContent = arsMes   != null ? '$'+fmt(arsMes,2)+' ARS' : '–'; 
+310	  $('r-usd-a').textContent = usdAño   != null ? '$'+fmt(usdAño,2)+' USD' : '–'; 
+311	  $('r-cap').textContent   = '$'+fmt(capital,2)+' USD'; 
+312	  $('r-rec').textContent   = diasRec  ? fmtM(diasRec)+' días' : '–'; 
+313	 
+314	  if (apy != null) { 
+315	    const el = $('aval'); 
+316	    el.textContent = fmt(apy,2)+'%'; 
+317	    el.className   = 'aval '+(apy<5?'low':apy<20?'mid':'high'); 
+318	    const bar = $('abar'); 
+319	    bar.style.width      = Math.min(apy*2,100)+'%'; 
+320	    bar.style.background = apy<5?'var(--accent2)':apy<20?'var(--warn)':'var(--accent3)'; 
+321	    $('adesc').textContent = 
+322	      apy < 2  ? '⚠️ Rentabilidad muy baja — monitorear precio DRACO' : 
+323	      apy < 10 ? '📊 Rentabilidad baja — evaluar costo de oportunidad' : 
+324	      apy < 30 ? '✅ Rentabilidad moderada — operable con cautela' : '🚀 Rentabilidad alta'; 
+325	  } 
+326	} 
+327	 
+328	// ── HISTORIAL ─────────────────────────────────── 
+329	function renderHistory(history) { 
+330	  const tbody = $('hbody'); 
+331	  tbody.innerHTML = ''; 
+332	  history.forEach((row, i) => { 
+333	    const isToday = i === history.length - 1; 
+334	    const sc      = parseInt(row.SmeltingCost); 
+335	    const scPrev  = i > 0 ? parseInt(history[i-1].SmeltingCost) : sc; 
+336	    const diff    = sc - scPrev; 
+337	    const diffStr = i === 0 ? '–' : (diff > 0 ? `<span class="dup">▲ ${fmtM(diff)}</span>` : diff < 0 ? `<span class="ddn">▼ ${fmtM(Math.abs(diff))}</span>` : '<span style="color:var(--dim)">= 0</span>'); 
+338	    const tr = document.createElement('tr'); 
+339	    if (isToday) tr.className = 'today-row'; 
+340	    tr.innerHTML = ` 
+341	      <td>${row.CreatedDate}${isToday?' <span style="color:var(--accent);font-size:9px">◀ HOY</span>':''}</td> 
+342	      <td>${fmtM(parseInt(row.DS))}</td> 
+343	      <td style="color:${isToday?'var(--warn)':'var(--text)'}">${fmtM(sc)}</td> 
+344	      <td>${fmtM(parseInt(row.DracoIssuance))}</td> 
+345	      <td>${diffStr}</td> 
+346	    `; 
+347	    tbody.appendChild(tr); 
+348	  }); 
+349	} 
+350	 
+351	// ── LOAD ALL ──────────────────────────────────── 
+352	async function loadAll() { 
+353	  const btn = $('btnr'); 
+354	  btn.disabled = true; btn.textContent = '⟳ CARGANDO...'; 
+355	  $('stxt').textContent = 'Consultando APIs...'; 
+356	  $('errmsg').style.display = 'none'; 
+357	  ['p-wemix','p-draco-usd','p-draco-w','p-smelt','p-blue'].forEach(id=>{ 
+358	    $(id).classList.add('loading'); $(id).textContent='···'; 
+359	  }); 
+360	 
+361	  try { 
+362	    const [prices, derby, blue] = await Promise.all([ 
+363	      fetchDracoPrice(), fetchDerby(), fetchDolarBlue() 
+364	    ]); 
+365	 
+366	    // Guardar estado 
+367	    S.wemixUSD        = prices.wemixUSD; 
+368	    S.dracoUSD        = prices.dracoUSD; 
+369	    S.dracoPriceWemix = prices.dracoPriceWemix; 
+370	    S.smeltBase       = derby.smeltingCost; 
+371	    S.bonusYield      = derby.bonusDS; 
+372	    S.dolarBlue       = blue; 
+373	    S.createdDT       = prices.createdDT; 
+374	 
+375	    // Estimar smelting real (con bonus yield del día) 
+376	    S.smeltReal = estimateSmeltReal(derby.smeltingCost, derby.bonusDS, prices.createdDT); 
+377	 
+378	    // Mostrar nota 
+379	    $('note-xdraco').textContent = fmtM(S.smeltReal)+' DS (est.)'; 
+380	    $('note-api').textContent    = fmtM(S.smeltBase)+' DS'; 
+381	    $('smelt-note').style.display = 'block'; 
+382	 
+383	    // Deltas 
+384	    const wD = ((prices.wemixUSD - prices.wemixUSDPrev) / prices.wemixUSDPrev * 100).toFixed(2); 
+385	    const dD = ((prices.dracoUSD - prices.dracoUSDPrev) / prices.dracoUSDPrev * 100).toFixed(2); 
+386	 
+387	    // Actualizar cards 
+388	    const wp = $('p-wemix'); wp.textContent = '$'+prices.wemixUSD.toFixed(4); wp.classList.remove('loading'); 
+389	    $('d-wemix').innerHTML = `<span class="${wD>=0?'dup':'ddn'}">${wD>=0?'▲':'▼'} ${Math.abs(wD)}% vs ayer</span>`; 
+390	 
+391	    const dp = $('p-draco-usd'); dp.textContent = '$'+prices.dracoUSD.toFixed(6); dp.classList.remove('loading'); 
+392	    $('d-draco').innerHTML = `<span class="${dD>=0?'dup':'ddn'}">${dD>=0?'▲':'▼'} ${Math.abs(dD)}% vs ayer</span>`; 
+393	 
+394	    const dw = $('p-draco-w'); dw.textContent = prices.dracoPriceWemix.toFixed(4)+' W'; dw.classList.remove('loading'); 
+395	 
+396	    // Smelting: mostramos el valor real estimado 
+397	    const sc = $('p-smelt'); sc.textContent = fmtM(S.smeltReal); sc.classList.remove('loading'); 
+398	 
+399	    const bp = $('p-blue'); bp.textContent = '$'+fmtM(blue); bp.classList.remove('loading'); 
+400	 
+401	    renderHistory(derby.history); 
+402	 
+403	    const now = new Date().toLocaleTimeString('es-AR'); 
+404	    $('stxt').textContent = '✓ Datos actualizados correctamente'; 
+405	    $('lupdate').textContent = now; 
+406	 
+407	    calcular(); 
+408	 
+409	  } catch(err) { 
+410	    $('errmsg').textContent = '⚠️ Error al conectar: ' + err.message + ' — Revisá la consola para más detalles.'; 
+411	    $('errmsg').style.display = 'block'; 
+412	    $('stxt').textContent = 'Error de conexión'; 
+413	    console.error('Dashboard error:', err); 
+414	  } 
+415	 
+416	  btn.disabled = false; btn.textContent = '⟳ ACTUALIZAR'; 
+417	} 
+418	 
+419	window.onload = loadAll; 
+420	</script> 
+421	</body> 
+422	</html> 
+              
